@@ -1,0 +1,20 @@
+{
+    "name": "pepperfm/sloyka-session",
+    "description": "Explicit native session lifecycle and stateful CSRF",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.5",
+        "ext-session": "*",
+        "pepperfm/sloyka-core": "^0.1",
+        "pepperfm/sloyka-http": "^0.1",
+        "php-di/php-di": "^7.1",
+        "symfony/http-foundation": "^8.2",
+        "symfony/security-csrf": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Framework\\Session\\": "src/"
+        }
+    }
+}
