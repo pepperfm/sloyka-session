@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Session;
+namespace Sloyka\Session;
 
 /* Явная политика native files: cookie и серверный idle timeout независимы. */
 final readonly class SessionConfig

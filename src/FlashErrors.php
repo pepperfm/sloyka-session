@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Framework\Session;
+namespace Sloyka\Session;
 
-use Framework\Http\RequestTransport;
+use Sloyka\Http\RequestTransport;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;

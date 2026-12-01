@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Framework\Session;
+namespace Sloyka\Session;
 
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Security\Csrf\Exception\TokenNotFoundException;
