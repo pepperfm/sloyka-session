@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Sloyka\Session;
 
-use Sloyka\Core\ModuleContract;
-use Sloyka\Core\Registration;
+use Sloyka\Session\Csrf\CsrfTokens;
+use Sloyka\Session\Flash\FlashErrors;
+use Sloyka\Session\Lifecycle\SessionBoundary;
+use Sloyka\Session\Lifecycle\SessionConfig;
+use Sloyka\Core\Composition\ModuleContract;
+use Sloyka\Core\Composition\Registration;
 
 use function DI\autowire;
 use function DI\value;

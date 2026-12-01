@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sloyka\Session;
+namespace Sloyka\Session\Flash;
 
-use Sloyka\Http\RequestTransport;
+use Sloyka\Http\Transport\RequestTransport;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -90,7 +90,12 @@ final class FlashErrors
             && is_string($content)
             && $content !== ''
         ) {
-            $this->delivered[$request] = ['response' => $response, 'content' => $content, 'target' => $target, 'errors' => $errors];
+            $this->delivered[$request] = [
+                'response' => $response,
+                'content' => $content,
+                'target' => $target,
+                'errors' => $errors,
+            ];
         }
     }
 

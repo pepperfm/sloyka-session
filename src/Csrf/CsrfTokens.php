@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sloyka\Session;
+namespace Sloyka\Session\Csrf;
 
-use Sloyka\Http\RequestTransport;
+use Sloyka\Http\Transport\RequestTransport;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Csrf\CsrfToken;
@@ -36,20 +36,25 @@ final readonly class CsrfTokens
         ) {
             return $next($request);
         }
-        $values = $original->headers->all('X-CSRF-Token');
-        $token = $values[0] ?? null;
-        if (
-            count($values) !== 1
-            || !is_string($token)
-            || preg_match('/^[A-Za-z0-9_.-]{1,512}$/D', $token) !== 1
-            || !$request->hasSession(true)
-            || !$request->getSession()->isStarted()
-            || !$this->manager($request)->isTokenValid(new CsrfToken($action, $token))
-        ) {
+        if (!$this->isValid($request, $action)) {
             return new Response('Forbidden', 403, ['Cache-Control' => 'private, no-store']);
         }
 
         return $next($request);
+    }
+
+    public function isValid(Request $request, string $action): bool
+    {
+        $original = $this->transport->original($request);
+        $values = $original->headers->all('X-CSRF-Token');
+        $token = $values[0] ?? null;
+
+        return count($values) === 1
+            && is_string($token)
+            && preg_match('/^[A-Za-z0-9_.-]{1,512}$/D', $token) === 1
+            && $request->hasSession(true)
+            && $request->getSession()->isStarted()
+            && $this->manager($request)->isTokenValid(new CsrfToken($action, $token));
     }
 
     private function manager(Request $request): CsrfTokenManager
