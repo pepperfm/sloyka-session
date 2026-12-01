@@ -12,7 +12,9 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\NativeSessionStorage;
 use Symfony\Component\HttpFoundation\Session\Storage\Proxy\AbstractProxy;
 
-/* Нативная files session на границе подготовленного ответа. */
+/*
+ * Нативная files session на границе подготовленного ответа.
+ */
 final readonly class SessionBoundary
 {
     private const string LAST = '_framework.last_activity';
@@ -24,7 +26,9 @@ final readonly class SessionBoundary
     ) {
     }
 
-    /** @param \Closure(Request): Response $next */
+    /**
+     * @param \Closure(Request): Response $next
+     */
     public function handle(Request $request, \Closure $next): Response
     {
         if (
@@ -56,12 +60,12 @@ final readonly class SessionBoundary
         try {
             $session = self::native(function () use ($options, &$previous, $original, $name): Session {
                 foreach ($options as $key => $value) {
-                    $previous[$key] = ini_get('session.' . $key);
-                    if (ini_set('session.' . $key, $value) === false) {
+                    $previous[$key] = ini_get("session.$key");
+                    if (ini_set("session.$key", $value) === false) {
                         throw new \RuntimeException('Session configuration failed.');
                     }
                 }
-                $storage = new NativeSessionStorage(['use_cookies' => '0'], new class () extends AbstractProxy {
+                $storage = new NativeSessionStorage(['use_cookies' => '0'], new class extends AbstractProxy {
                 });
                 $candidate = $original->cookies->all()[$name] ?? '';
                 $storage->setId(is_string($candidate) && preg_match('/^[a-zA-Z0-9,-]{22,250}$/D', $candidate) === 1 ? $candidate : '');
@@ -110,7 +114,7 @@ final readonly class SessionBoundary
                 sameSite: Cookie::SAMESITE_LAX,
             ));
             $response->headers->set('Cache-Control', 'private, no-store');
-            self::native(static fn () => $session->save());
+            self::native(static fn() => $session->save());
             if (self::status() !== PHP_SESSION_NONE) {
                 throw new \RuntimeException('Session did not close.');
             }
@@ -120,7 +124,7 @@ final readonly class SessionBoundary
             $this->errors->forget($request);
             if ($attached) {
                 /* HttpFoundation has no unsetSession(); detach the closed native object. */
-                $request->setSessionFactory(static fn (): never => throw new \LogicException('Session boundary is closed.'));
+                $request->setSessionFactory(static fn(): never => throw new \LogicException('Session boundary is closed.'));
             }
             try {
                 self::native(static function () use ($oldId, $previous): void {
@@ -141,7 +145,7 @@ final readonly class SessionBoundary
                     }
                     foreach (array_reverse($previous, true) as $key => $value) {
                         try {
-                            if (ini_set('session.' . $key, (string) $value) === false) {
+                            if (ini_set("session.$key", (string) $value) === false) {
                                 throw new \RuntimeException('Session option restore failed.');
                             }
                         } catch (\Throwable $error) {
@@ -164,8 +168,11 @@ final readonly class SessionBoundary
 
     /**
      * Native warnings must abort the request, not escape through SAPI.
+     *
      * @template T
+     *
      * @param \Closure(): T $operation
+     *
      * @return T
      */
     private static function native(\Closure $operation): mixed
@@ -180,7 +187,9 @@ final readonly class SessionBoundary
         }
     }
 
-    /** @phpstan-impure */
+    /**
+     * @phpstan-impure
+     */
     private static function status(): int
     {
         return session_status();

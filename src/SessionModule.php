@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Sloyka\Session;
 
-use Sloyka\Core\Module;
+use Sloyka\Core\ModuleContract;
 use Sloyka\Core\Registration;
 
 use function DI\autowire;
 use function DI\value;
 
-/* Регистрация не запускает сессию; boundary подключается явно в entrypoint. */
-final readonly class SessionModule implements Module
+/*
+ * Регистрация не запускает сессию; boundary подключается явно в entrypoint.
+ */
+final readonly class SessionModule implements ModuleContract
 {
     public function __construct(private SessionConfig $config)
     {
@@ -22,7 +24,9 @@ final readonly class SessionModule implements Module
         return 'session';
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public function dependencies(): array
     {
         return ['http'];
@@ -30,9 +34,9 @@ final readonly class SessionModule implements Module
 
     public function register(Registration $registration): void
     {
-        $registration->define(SessionConfig::class, value($this->config), overridable: false);
-        $registration->define(SessionBoundary::class, autowire(), overridable: false);
-        $registration->define(CsrfTokens::class, autowire(), overridable: false);
-        $registration->define(FlashErrors::class, autowire(), overridable: false);
+        $registration->define(SessionConfig::class, value($this->config), false);
+        $registration->define(SessionBoundary::class, autowire(), false);
+        $registration->define(CsrfTokens::class, autowire(), false);
+        $registration->define(FlashErrors::class, autowire(), false);
     }
 }

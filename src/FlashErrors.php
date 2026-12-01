@@ -9,11 +9,21 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 
-/* Один default error bag, привязанный к именованной GET-странице. */
+/*
+ * Один default error bag, привязанный к именованной GET-странице.
+ */
 final class FlashErrors
 {
     private const string KEY = '_framework.errors';
-    /** @var \WeakMap<Request, array{response: Response, content: string, target: string, errors: array<string, string>}> */
+
+    /**
+     * @var \WeakMap<Request, array{
+     *     response: Response,
+     *     content: string,
+     *     target: string,
+     *     errors: array<string, string>
+     * }>
+     */
     private \WeakMap $delivered;
 
     public function __construct(private readonly RequestTransport $transport)
@@ -21,7 +31,9 @@ final class FlashErrors
         $this->delivered = new \WeakMap();
     }
 
-    /** @param array<string, string> $errors */
+    /**
+     * @param array<string, string> $errors
+     */
     public function put(Request $request, string $target, array $errors): void
     {
         if ($target === '' || $errors === []) {
@@ -39,7 +51,9 @@ final class FlashErrors
         $this->session($request)->getFlashBag()->set(self::KEY, ['target' => $target, 'errors' => $errors]);
     }
 
-    /** @return array<string, string> */
+    /**
+     * @return array<string, string>
+     */
     public function peek(Request $request, string $target): array
     {
         $bag = $this->session($request)->getFlashBag()->peek(self::KEY);
@@ -64,7 +78,9 @@ final class FlashErrors
         }
     }
 
-    /** @param array<string, string> $errors */
+    /**
+     * @param array<string, string> $errors
+     */
     public function delivered(Request $request, Response $response, string $target, array $errors): void
     {
         $content = $response->getContent();
@@ -78,7 +94,9 @@ final class FlashErrors
         }
     }
 
-    /** @internal Вызывается после prepare и SAPI guard. */
+    /**
+     * @internal вызывается после prepare и SAPI guard
+     */
     public function finish(Request $request, Response $response): void
     {
         $delivery = $this->delivered[$request] ?? null;
@@ -97,7 +115,9 @@ final class FlashErrors
         }
     }
 
-    /** @internal */
+    /**
+     * @internal
+     */
     public function forget(Request $request): void
     {
         unset($this->delivered[$request]);

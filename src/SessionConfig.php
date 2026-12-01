@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Sloyka\Session;
 
-/* Явная политика native files: cookie и серверный idle timeout независимы. */
+/*
+ * Явная политика native files: cookie и серверный idle timeout независимы.
+ */
 final readonly class SessionConfig
 {
     public function __construct(

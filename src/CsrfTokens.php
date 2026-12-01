@@ -10,7 +10,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManager;
 
-/* Один явный X-CSRF-Token, token ID определяется серверным маршрутом. */
+/*
+ * Один явный X-CSRF-Token, token ID определяется серверным маршрутом.
+ */
 final readonly class CsrfTokens
 {
     public function __construct(private RequestTransport $transport)
@@ -22,7 +24,9 @@ final readonly class CsrfTokens
         return $this->manager($request)->getToken($action)->getValue();
     }
 
-    /** @param \Closure(Request): Response $next */
+    /**
+     * @param \Closure(Request): Response $next
+     */
     public function protect(Request $request, \Closure $next, string $action): Response
     {
         $original = $this->transport->original($request);
