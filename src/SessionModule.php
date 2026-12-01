@@ -10,7 +10,7 @@ use Framework\Core\Registration;
 use function DI\autowire;
 use function DI\value;
 
-/** Регистрация не запускает сессию; boundary подключается явно в entrypoint. */
+/* Регистрация не запускает сессию; boundary подключается явно в entrypoint. */
 final readonly class SessionModule implements Module
 {
     public function __construct(private SessionConfig $config)

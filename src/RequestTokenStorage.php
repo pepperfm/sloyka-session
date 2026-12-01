@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Framework\Session;
 
-use SensitiveParameter;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\Security\Csrf\Exception\TokenNotFoundException;
 use Symfony\Component\Security\Csrf\TokenStorage\TokenStorageInterface;
 
-/** Хранение привязано к явно переданной сессии, не к RequestStack. */
+/* Хранение привязано к явно переданной сессии, не к RequestStack. */
 final readonly class RequestTokenStorage implements TokenStorageInterface
 {
     public function __construct(private SessionInterface $session)
@@ -26,7 +25,7 @@ final readonly class RequestTokenStorage implements TokenStorageInterface
         return $value;
     }
 
-    public function setToken(string $tokenId, #[SensitiveParameter] string $token): void
+    public function setToken(string $tokenId, #[\SensitiveParameter] string $token): void
     {
         $this->session->set('_csrf/' . $tokenId, $token);
     }

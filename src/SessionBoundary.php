@@ -4,20 +4,15 @@ declare(strict_types=1);
 
 namespace Framework\Session;
 
-use Closure;
-use ErrorException;
 use Framework\Http\RequestTransport;
-use LogicException;
-use RuntimeException;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\NativeSessionStorage;
 use Symfony\Component\HttpFoundation\Session\Storage\Proxy\AbstractProxy;
-use Throwable;
 
-/** Нативная files session на границе подготовленного ответа. */
+/* Нативная files session на границе подготовленного ответа. */
 final readonly class SessionBoundary
 {
     private const string LAST = '_framework.last_activity';
@@ -29,11 +24,15 @@ final readonly class SessionBoundary
     ) {
     }
 
-    /** @param Closure(Request): Response $next */
-    public function handle(Request $request, Closure $next): Response
+    /** @param \Closure(Request): Response $next */
+    public function handle(Request $request, \Closure $next): Response
     {
-        if (self::status() !== PHP_SESSION_NONE || ini_get('session.save_handler') !== 'files' || $request->hasSession(true)) {
-            throw new LogicException('Expected inactive native files session.');
+        if (
+            self::status() !== PHP_SESSION_NONE
+            || ini_get('session.save_handler') !== 'files'
+            || $request->hasSession(true)
+        ) {
+            throw new \LogicException('Expected inactive native files session.');
         }
         $original = $this->transport->original($request);
         $path = $this->config->storagePath();
@@ -49,7 +48,7 @@ final readonly class SessionBoundary
         $previous = [];
         $oldId = session_id();
         if ($oldId === false) {
-            throw new RuntimeException('Cannot read native session ID.');
+            throw new \RuntimeException('Cannot read native session ID.');
         }
         $hadSession = array_key_exists('_SESSION', $GLOBALS);
         $oldSession = $_SESSION ?? null;
@@ -59,7 +58,7 @@ final readonly class SessionBoundary
                 foreach ($options as $key => $value) {
                     $previous[$key] = ini_get('session.' . $key);
                     if (ini_set('session.' . $key, $value) === false) {
-                        throw new RuntimeException('Session configuration failed.');
+                        throw new \RuntimeException('Session configuration failed.');
                     }
                 }
                 $storage = new NativeSessionStorage(['use_cookies' => '0'], new class () extends AbstractProxy {
@@ -67,7 +66,7 @@ final readonly class SessionBoundary
                 $candidate = $original->cookies->all()[$name] ?? '';
                 $storage->setId(is_string($candidate) && preg_match('/^[a-zA-Z0-9,-]{22,250}$/D', $candidate) === 1 ? $candidate : '');
                 $session = new Session($storage);
-                // Symfony checks the global cookie too; the explicit Request is authoritative.
+                /* Symfony checks the global cookie too; the explicit Request is authoritative. */
                 $hadCookie = array_key_exists($name, $_COOKIE);
                 $oldCookie = $_COOKIE[$name] ?? null;
                 unset($_COOKIE[$name]);
@@ -80,8 +79,12 @@ final readonly class SessionBoundary
                 }
                 $now = time();
                 $last = $session->get(self::LAST);
-                if (is_int($last) && $last <= $now - $this->config->idleSeconds && !$session->invalidate()) {
-                    throw new RuntimeException('Session reset failed.');
+                if (
+                    is_int($last)
+                    && $last <= $now - $this->config->idleSeconds
+                    && !$session->invalidate()
+                ) {
+                    throw new \RuntimeException('Session reset failed.');
                 }
                 $session->set(self::LAST, $now);
 
@@ -95,7 +98,7 @@ final readonly class SessionBoundary
             }
             $this->errors->finish($request, $response);
             if (!$session->isStarted() || self::status() !== PHP_SESSION_ACTIVE) {
-                throw new LogicException('Session was closed before commit.');
+                throw new \LogicException('Session was closed before commit.');
             }
             $response->headers->setCookie(Cookie::create(
                 $name,
@@ -109,39 +112,39 @@ final readonly class SessionBoundary
             $response->headers->set('Cache-Control', 'private, no-store');
             self::native(static fn () => $session->save());
             if (self::status() !== PHP_SESSION_NONE) {
-                throw new RuntimeException('Session did not close.');
+                throw new \RuntimeException('Session did not close.');
             }
 
             return $response;
         } finally {
             $this->errors->forget($request);
             if ($attached) {
-                // HttpFoundation has no unsetSession(); detach the closed native object.
-                $request->setSessionFactory(static fn (): never => throw new LogicException('Session boundary is closed.'));
+                /* HttpFoundation has no unsetSession(); detach the closed native object. */
+                $request->setSessionFactory(static fn (): never => throw new \LogicException('Session boundary is closed.'));
             }
             try {
                 self::native(static function () use ($oldId, $previous): void {
                     $failure = null;
                     try {
                         if (self::status() === PHP_SESSION_ACTIVE && !session_abort()) {
-                            throw new RuntimeException('Session abort failed.');
+                            throw new \RuntimeException('Session abort failed.');
                         }
-                    } catch (Throwable $error) {
+                    } catch (\Throwable $error) {
                         $failure = $error;
                     }
                     try {
                         if (session_id($oldId) === false) {
-                            throw new RuntimeException('Session ID restore failed.');
+                            throw new \RuntimeException('Session ID restore failed.');
                         }
-                    } catch (Throwable $error) {
+                    } catch (\Throwable $error) {
                         $failure ??= $error;
                     }
                     foreach (array_reverse($previous, true) as $key => $value) {
                         try {
                             if (ini_set('session.' . $key, (string) $value) === false) {
-                                throw new RuntimeException('Session option restore failed.');
+                                throw new \RuntimeException('Session option restore failed.');
                             }
-                        } catch (Throwable $error) {
+                        } catch (\Throwable $error) {
                             $failure ??= $error;
                         }
                     }
@@ -162,13 +165,13 @@ final readonly class SessionBoundary
     /**
      * Native warnings must abort the request, not escape through SAPI.
      * @template T
-     * @param Closure(): T $operation
+     * @param \Closure(): T $operation
      * @return T
      */
-    private static function native(Closure $operation): mixed
+    private static function native(\Closure $operation): mixed
     {
         set_error_handler(static function (int $severity, string $message): never {
-            throw new ErrorException($message, 0, $severity);
+            throw new \ErrorException($message, 0, $severity);
         });
         try {
             return $operation();
