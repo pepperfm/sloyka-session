@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sloyka\Session;
 
+use Sloyka\Http\FlashData;
 use Sloyka\Http\RequestTransport;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
@@ -23,6 +24,7 @@ final readonly class SessionBoundary
         private SessionConfig $config,
         private RequestTransport $transport,
         private FlashErrors $errors,
+        private FlashData $flash,
     ) {
     }
 
@@ -100,10 +102,11 @@ final readonly class SessionBoundary
             if ($response->getStatusCode() >= 500) {
                 return $response;
             }
-            $this->errors->finish($request, $response);
             if (!$session->isStarted() || self::status() !== PHP_SESSION_ACTIVE) {
                 throw new \LogicException('Session was closed before commit.');
             }
+            $this->errors->finish($request, $response);
+            $this->flash->finish($request, $response);
             $response->headers->setCookie(Cookie::create(
                 $name,
                 $session->getId(),
@@ -122,6 +125,7 @@ final readonly class SessionBoundary
             return $response;
         } finally {
             $this->errors->forget($request);
+            $this->flash->forget($request);
             if ($attached) {
                 /* HttpFoundation has no unsetSession(); detach the closed native object. */
                 $request->setSessionFactory(static fn(): never => throw new \LogicException('Session boundary is closed.'));
